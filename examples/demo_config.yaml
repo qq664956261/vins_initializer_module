@@ -1,0 +1,85 @@
+%YAML:1.0
+# 与 examples/gen_demo_sequence_for_ply.py 生成的 752x480 合成序列一致：
+# 该脚本为「世界平面棋盘 + 相机平移」的真针孔投影（非图像平移取模）；无畸变；fx/fy/cx/cy
+# 如下；体坐标系与相机重合（无 IMU）。
+
+# 纯 LK 时与 pointcloud_lk_reproj_floor_px 配合；有 GT 像素轨迹时可略严
+pointcloud_reproj_thresh_px: 10
+# 棋盘 LK：后向易误杀；≥500 关闭，靠重投影 + SVD/MAD 平面收紧
+pointcloud_fb_thresh_px: 1000
+pointcloud_lk_reproj_floor_px: 10
+# 纯 LK：将点云尺度对齐到滑窗首尾平移模长（米），与 gen 默认 10*step_m 一致，非像素真值
+pointcloud_lk_baseline_scale_m: 0.28
+# 有 gt_pixel_tracks 且 >0 时用真值 X 平移位姿三角化（米/帧）；与 gen 默认 step_m 一致
+pointcloud_gt_pure_tx_step_m: 0.028
+
+imu_topic: "/imu0"
+image_topic: "/cam0/image_raw"
+output_path: "/tmp/vins_init_demo"
+
+model_type: PINHOLE
+camera_name: synthetic_demo
+image_width: 752
+image_height: 480
+
+# 合成图无镜头畸变，置零即可
+distortion_parameters:
+   k1: 0.0
+   k2: 0.0
+   p1: 0.0
+   p2: 0.0
+
+# 与 image_seq_to_pointcloud 中按 COL/ROW 与 PROJ_* 缩放后的归一化一致
+projection_parameters:
+   fx: 244.298
+   fy: 244.483
+   cx: 321.799
+   cy: 206.91
+
+# 相机即 body：无 EuRoC 式 IMU-相机外参
+estimate_extrinsic: 0
+extrinsicRotation: !!opencv-matrix
+   rows: 3
+   cols: 3
+   dt: d
+   data: [1, 0, 0,
+          0, 1, 0,
+          0, 0, 1]
+extrinsicTranslation: !!opencv-matrix
+   rows: 3
+   cols: 1
+   dt: d
+   data: [0, 0, 0]
+
+max_cnt: 520
+min_dist: 30
+freq: 10
+F_threshold: 1.0
+show_track: 1
+equalize: 1
+fisheye: 0
+
+max_solver_time: 0.04
+max_num_iterations: 8
+keyframe_parallax: 10.0
+
+acc_n: 0.08
+gyr_n: 0.004
+acc_w: 0.00004
+gyr_w: 2.0e-6
+g_norm: 9.81007
+
+loop_closure: 0
+load_previous_pose_graph: 0
+fast_relocalization: 0
+pose_graph_save_path: "/tmp/vins_init_demo/"
+
+estimate_td: 0
+td: 0.0
+
+rolling_shutter: 0
+rolling_shutter_tr: 0
+
+save_image: 0
+visualize_imu_forward: 0
+visualize_camera_size: 0.4
